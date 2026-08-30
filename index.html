@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבצע קוד פתוח - פריצה למעבדה</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Rubik', sans-serif;
+            background-color: #050505;
+            color: #0f0;
+            background-image: 
+                linear-gradient(rgba(0, 255, 0, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 0, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        .cyber-font {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .cyber-box {
+            background-color: rgba(10, 20, 10, 0.85);
+            border: 1px solid #0f0;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3), inset 0 0 10px rgba(0, 255, 0, 0.1);
+        }
+        .cyber-button {
+            background: #004d00;
+            border: 1px solid #0f0;
+            color: #0f0;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+        .cyber-button:hover:not(:disabled) {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.8);
+        }
+        .cyber-input {
+            background-color: #000;
+            border: 1px solid #005500;
+            color: #0f0;
+            transition: all 0.2s;
+        }
+        .cyber-input:focus {
+            border-color: #0f0;
+            box-shadow: 0 0 8px rgba(0, 255, 0, 0.8);
+            outline: none;
+        }
+        .glitch-effect {
+            animation: glitch 1.5s infinite;
+        }
+        @keyframes glitch {
+            0% { text-shadow: 1px 1px 0px #0f0; }
+            25% { text-shadow: -1px -1px 0px #0f0; }
+            50% { text-shadow: 1px -1px 0px #0f0; }
+            75% { text-shadow: -1px 1px 0px #0f0; }
+            100% { text-shadow: 1px 1px 0px #0f0; }
+        }
+        .equation-box {
+            direction: ltr;
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 1rem 0;
+            background: #001a00;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #0f0;
+        }
+        
+        /* CSS למראה מתמטי תקין של שבר ושורש */
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            line-height: 1.2;
+            margin: 0 6px;
+        }
+        .fraction-num {
+            border-bottom: 2px solid #0f0;
+            padding: 2px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        .fraction-den {
+            padding: 2px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        .sqrt-wrapper {
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+        }
+        .sqrt-sign {
+            font-size: 1.2em;
+            margin-right: -1px;
+            transform: scale(1, 1.3);
+        }
+        .sqrt-content {
+            border-top: 2px solid #0f0;
+            padding-top: 1px;
+            margin-left: -2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="cyber-box max-w-2xl w-full rounded-xl p-8 relative overflow-hidden">
+        
+        <!-- Screen 1: Intro -->
+        <div id="screen-intro" class="text-center">
+            <h1 class="text-4xl font-bold mb-4 cyber-font glitch-effect">מבצע קוד פתוח</h1>
+            <p class="mb-6 text-lg">
+                סוכנים, הצלחנו לחדור למערכת האבטחה של מעבדת "אלפא". 
+                הנוסחה הסודית נעולה מאחורי 3 חומות אש מתוחכמות.
+            </p>
+            <p class="mb-8 text-md text-green-300">
+                כדי לעקוף כל חומה, עליכם לפתור משוואות ריבועיות בזה אחר זה. 
+                מערכת האבטחה דורשת כינוס איברים מדויק. טעות אחת תשנה את קוד הגישה ותיצור משוואה חלופית!
+            </p>
+            <button onclick="startGame()" class="cyber-button text-xl px-8 py-3 rounded cyber-font font-bold">
+                [ התחל פריצה ]
+            </button>
+        </div>
+
+        <!-- Screen 2: Game Room (Dynamic) -->
+        <div id="screen-room" class="hidden">
+            <div class="flex justify-between items-center mb-6 border-b border-green-800 pb-2">
+                <h2 id="room-title" class="text-2xl font-bold cyber-font text-white">חומה 1</h2>
+                <div class="cyber-font text-xl">סטטוס: <span id="room-progress" class="text-green-400">1/3</span></div>
+            </div>
+            
+            <p id="room-desc" class="mb-6 text-green-200">פתרו את המשוואות כדי להתקדם לחומה הבאה.</p>
+
+            <!-- Active Question Container -->
+            <div id="active-q-container" class="bg-gray-900 bg-opacity-50 p-6 rounded mb-6 border border-green-900 transition-all">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 id="active-q-title" class="text-xl font-bold">משוואה א':</h3>
+                    <span id="active-q-status" class="text-md cyber-font text-yellow-400">[ממתין לפתרון]</span>
+                </div>
+                <div id="active-q-display" class="equation-box cyber-font font-bold"></div>
+                <div class="flex flex-col items-center gap-6 mt-6">
+                    <div class="flex items-center gap-4 text-xl" dir="ltr">
+                        <span>x<sub>1</sub> = </span>
+                        <input type="number" id="active-q-ans1" class="cyber-input w-24 text-center rounded p-2 text-2xl">
+                        <span class="mx-2">,</span>
+                        <span>x<sub>2</sub> = </span>
+                        <input type="number" id="active-q-ans2" class="cyber-input w-24 text-center rounded p-2 text-2xl">
+                    </div>
+                    <button id="active-q-btn" onclick="checkActiveEquation()" class="cyber-button text-lg px-8 py-3 rounded cyber-font font-bold mt-4 w-full sm:w-auto">
+                        [ שלח פתרון לבדיקה ]
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 3: Victory -->
+        <div id="screen-victory" class="hidden text-center">
+            <h1 class="text-5xl font-bold mb-6 cyber-font text-white glitch-effect">פריצה הושלמה!</h1>
+            <div class="text-6xl mb-6">🔓</div>
+            <p class="mb-6 text-xl">
+                כל הכבוד סוכנים! כל חומות האש הוסרו בהצלחה. 
+                הנוסחה הסודית נמצאת כעת בידינו.
+            </p>
+            <p class="text-green-300 mb-8">
+                הפגנתם שליטה מרשימה במשוואות ריבועיות וכינוס איברים!
+            </p>
+            <button onclick="location.reload()" class="cyber-button text-lg px-6 py-2 rounded cyber-font">
+                [ התחל מחדש ]
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Error/Feedback Modal -->
+    <div id="feedback-modal" class="fixed inset-0 bg-black bg-opacity-80 hidden items-center justify-center p-4 z-50">
+        <div class="cyber-box max-w-xl w-full rounded-lg p-6 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal()" class="absolute top-4 left-4 text-green-500 hover:text-white text-2xl font-bold">&times;</button>
+            
+            <h2 class="text-2xl font-bold text-red-500 mb-4 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                שגיאת מערכת! גישה נדחתה.
+            </h2>
+            <p id="modal-intro" class="mb-4 text-gray-300 font-bold text-lg"></p>
+            
+            <div id="modal-content" class="space-y-6">
+                <!-- Content will be injected here via JS -->
+            </div>
+            
+            <div class="text-center mt-6">
+                <button onclick="closeModal()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded transition-colors border border-gray-500">
+                    טוען משוואה חלופית - נסו שוב
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game Data - Rooms and Equation Pools
+        const gameData = [
+            {
+                title: "חומת אש 1: מעטפת חיצונית",
+                desc: "רכזו את כל האיברים באגף אחד ופתרו בעזרת נוסחת השורשים.",
+                pools: [
+                    [
+                        { eqHtml: "x<sup>2</sup> - 3x = 2x - 6", step1: "x<sup>2</sup> - 3x - 2x + 6 = 0", step2: "x<sup>2</sup> - 5x + 6 = 0", a: 1, b: -5, c: 6, ans1: 3, ans2: 2 },
+                        { eqHtml: "x<sup>2</sup> - 4x = 3x - 12", step1: "x<sup>2</sup> - 4x - 3x + 12 = 0", step2: "x<sup>2</sup> - 7x + 12 = 0", a: 1, b: -7, c: 12, ans1: 4, ans2: 3 }
+                    ],
+                    [
+                        { eqHtml: "2x<sup>2</sup> - 8x + 5 = x<sup>2</sup> - 2x - 3", step1: "2x<sup>2</sup> - x<sup>2</sup> - 8x + 2x + 5 + 3 = 0", step2: "x<sup>2</sup> - 6x + 8 = 0", a: 1, b: -6, c: 8, ans1: 4, ans2: 2 },
+                        { eqHtml: "3x<sup>2</sup> - 10x + 7 = 2x<sup>2</sup> - 2x - 8", step1: "3x<sup>2</sup> - 2x<sup>2</sup> - 10x + 2x + 7 + 8 = 0", step2: "x<sup>2</sup> - 8x + 15 = 0", a: 1, b: -8, c: 15, ans1: 5, ans2: 3 }
+                    ]
+                ]
+            },
+            {
+                title: "חומת אש 2: שרת פנימי",
+                desc: "רמת האבטחה עולה. שימו לב לסימנים בזמן העברת האגפים וחיבור מקדמי x².",
+                pools: [
+                    [
+                        { eqHtml: "3x<sup>2</sup> + x - 10 = 2x<sup>2</sup> + 8x - 22", step1: "3x<sup>2</sup> - 2x<sup>2</sup> + x - 8x - 10 + 22 = 0", step2: "x<sup>2</sup> - 7x + 12 = 0", a: 1, b: -7, c: 12, ans1: 4, ans2: 3 },
+                        { eqHtml: "2x<sup>2</sup> + 3x - 2 = x<sup>2</sup> + 9x - 10", step1: "2x<sup>2</sup> - x<sup>2</sup> + 3x - 9x - 2 + 10 = 0", step2: "x<sup>2</sup> - 6x + 8 = 0", a: 1, b: -6, c: 8, ans1: 4, ans2: 2 }
+                    ],
+                    [
+                        { eqHtml: "x<sup>2</sup> - 4x + 15 = 9x - 21", step1: "x<sup>2</sup> - 4x - 9x + 15 + 21 = 0", step2: "x<sup>2</sup> - 13x + 36 = 0", a: 1, b: -13, c: 36, ans1: 9, ans2: 4 },
+                        { eqHtml: "4x<sup>2</sup> - 5x + 2 = 3x<sup>2</sup> + 4x - 12", step1: "4x<sup>2</sup> - 3x<sup>2</sup> - 5x - 4x + 2 + 12 = 0", step2: "x<sup>2</sup> - 9x + 14 = 0", a: 1, b: -9, c: 14, ans1: 7, ans2: 2 }
+                    ]
+                ]
+            },
+            {
+                title: "חומת אש 3: ליבת המערכת",
+                desc: "השלב האחרון! התגברו על משוואות מורכבות יותר המניבות גם פתרונות שליליים.",
+                pools: [
+                    [
+                        { eqHtml: "4x<sup>2</sup> - 10x - 5 = 3x<sup>2</sup> - 2x + 15", step1: "4x<sup>2</sup> - 3x<sup>2</sup> - 10x + 2x - 5 - 15 = 0", step2: "x<sup>2</sup> - 8x - 20 = 0", a: 1, b: -8, c: -20, ans1: 10, ans2: -2 },
+                        { eqHtml: "3x<sup>2</sup> + 2x - 10 = 2x<sup>2</sup> - 3x + 14", step1: "3x<sup>2</sup> - 2x<sup>2</sup> + 2x + 3x - 10 - 14 = 0", step2: "x<sup>2</sup> + 5x - 24 = 0", a: 1, b: 5, c: -24, ans1: 3, ans2: -8 }
+                    ],
+                    [
+                        { eqHtml: "2x<sup>2</sup> + 5x - 3 = x<sup>2</sup> - x - 11", step1: "2x<sup>2</sup> - x<sup>2</sup> + 5x + x - 3 + 11 = 0", step2: "x<sup>2</sup> + 6x + 8 = 0", a: 1, b: 6, c: 8, ans1: -2, ans2: -4 },
+                        { eqHtml: "5x<sup>2</sup> + 8x - 10 = 4x<sup>2</sup> - 2x - 34", step1: "5x<sup>2</sup> - 4x<sup>2</sup> + 8x + 2x - 10 + 34 = 0", step2: "x<sup>2</sup> + 10x + 24 = 0", a: 1, b: 10, c: 24, ans1: -4, ans2: -6 }
+                    ]
+                ]
+            }
+        ];
+
+        let currentRoom = 0;
+        let currentQuestionIndex = 0; // 0 for eq A, 1 for eq B
+        let questionAttemptCount = [0, 0];
+        let modalCloseCallback = null;
+
+        function generateExplanation(eqHtml, step1, step2, a, b, c, ans1, ans2) {
+            const bNeg = -b;
+            const bSquared = b * b;
+            const fourAC = 4 * a * c;
+            const insideSqrt = bSquared - fourAC;
+            const sqrtVal = Math.sqrt(insideSqrt);
+            const denom = 2 * a;
+            
+            const cStr = c < 0 ? `(${c})` : c;
+            const bStr = b < 0 ? `(${b})` : b;
+
+            return `
+                <div class="bg-green-900 bg-opacity-30 p-4 rounded text-right" dir="rtl">
+                    <h4 class="font-bold mb-4 text-green-300 text-xl border-b border-green-700 pb-2">דרך הפתרון המלאה:</h4>
+                    <div dir="ltr" class="text-left font-mono space-y-4 text-lg">
+                        <div>1) ${eqHtml}</div>
+                        <div class="text-gray-400 text-sm" dir="rtl"># נעביר את כל האיברים שמאלה ונשווה לאפס:</div>
+                        <div>2) ${step1}</div>
+                        <div class="text-gray-400 text-sm" dir="rtl"># נכנס איברים דומים:</div>
+                        <div>3) ${step2}</div>
+                        <div class="text-gray-400 text-sm mt-2" dir="rtl"># נפתור בעזרת נוסחת השורשים (a=${a}, b=${b}, c=${c}):</div>
+                        
+                        <div class="flex items-center gap-2 my-2">
+                            <span>4) x<sub>1,2</sub> = </span>
+                            <div class="fraction">
+                                <span class="fraction-num">-${bStr} &plusmn; <span class="sqrt-wrapper"><span class="sqrt-sign">&radic;</span><span class="sqrt-content">${bStr}<sup>2</sup> - 4&times;${a}&times;${cStr}</span></span></span>
+                                <span class="fraction-den">2&times;${a}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 my-2">
+                            <span>5) x<sub>1,2</sub> = </span>
+                            <div class="fraction">
+                                <span class="fraction-num">${bNeg} &plusmn; <span class="sqrt-wrapper"><span class="sqrt-sign">&radic;</span><span class="sqrt-content">${bSquared} - ${fourAC < 0 ? `(${fourAC})` : fourAC}</span></span></span>
+                                <span class="fraction-den">${denom}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 my-2">
+                            <span>6) x<sub>1,2</sub> = </span>
+                            <div class="fraction">
+                                <span class="fraction-num">${bNeg} &plusmn; <span class="sqrt-wrapper"><span class="sqrt-sign">&radic;</span><span class="sqrt-content">${insideSqrt}</span></span></span>
+                                <span class="fraction-den">${denom}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 my-2">
+                            <span>7) x<sub>1,2</sub> = </span>
+                            <div class="fraction">
+                                <span class="fraction-num">${bNeg} &plusmn; ${sqrtVal}</span>
+                                <span class="fraction-den">${denom}</span>
+                            </div>
+                        </div>
+
+                        <div class="text-green-400 font-bold mt-4 text-2xl border-t border-green-800 pt-2">
+                            => x<sub>1</sub> = ${ans1}, x<sub>2</sub> = ${ans2}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function startGame() {
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-room').classList.remove('hidden');
+            loadRoom();
+        }
+
+        function loadRoom() {
+            const room = gameData[currentRoom];
+            document.getElementById('room-title').textContent = room.title;
+            document.getElementById('room-progress').textContent = `${currentRoom + 1}/3`;
+            document.getElementById('room-desc').textContent = room.desc;
+            
+            currentQuestionIndex = 0;
+            questionAttemptCount = [0, 0];
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const room = gameData[currentRoom];
+            const pool = room.pools[currentQuestionIndex];
+            const attempt = questionAttemptCount[currentQuestionIndex];
+            const qData = pool[attempt % pool.length];
+            
+            document.getElementById('active-q-title').textContent = currentQuestionIndex === 0 ? "משוואה א':" : "משוואה ב':";
+            document.getElementById('active-q-display').innerHTML = qData.eqHtml;
+            
+            document.getElementById('active-q-ans1').value = '';
+            document.getElementById('active-q-ans2').value = '';
+            
+            const status = document.getElementById('active-q-status');
+            status.textContent = "[ממתין לפתרון]";
+            status.className = "text-md cyber-font text-yellow-400";
+            document.getElementById('active-q-container').style.borderColor = "#005500";
+            
+            const btn = document.getElementById('active-q-btn');
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            btn.textContent = "[ שלח פתרון לבדיקה ]";
+        }
+
+        function checkActiveEquation() {
+            const room = gameData[currentRoom];
+            const pool = room.pools[currentQuestionIndex];
+            const attempt = questionAttemptCount[currentQuestionIndex];
+            const qData = pool[attempt % pool.length];
+            
+            const u1 = parseInt(document.getElementById('active-q-ans1').value);
+            const u2 = parseInt(document.getElementById('active-q-ans2').value);
+            
+            if (isNaN(u1) || isNaN(u2)) {
+                showModal("אנא הזינו מספרים בשני שדות הפתרון (x1 ו-x2) לפני הבדיקה.", "", null);
+                return;
+            }
+            
+            const isCorrect = (u1 === qData.ans1 && u2 === qData.ans2) || 
+                              (u1 === qData.ans2 && u2 === qData.ans1);
+                              
+            if (isCorrect) {
+                // הצלחה במשוואה הנוכחית
+                document.getElementById('active-q-container').style.borderColor = "#00ff00";
+                const status = document.getElementById('active-q-status');
+                status.textContent = "[פוענח בהצלחה]";
+                status.className = "text-md cyber-font text-green-400";
+                
+                const btn = document.getElementById('active-q-btn');
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+                btn.textContent = "✓ נפתר בהצלחה";
+                
+                setTimeout(() => {
+                    if (currentQuestionIndex === 0) {
+                        // מעבר למשוואה ב'
+                        currentQuestionIndex = 1;
+                        loadQuestion();
+                    } else {
+                        // סיום החדר
+                        currentRoom++;
+                        document.getElementById('game-container').style.boxShadow = "0 0 50px rgba(0, 255, 0, 0.8)";
+                        setTimeout(() => {
+                            document.getElementById('game-container').style.boxShadow = "";
+                            if (currentRoom < gameData.length) {
+                                loadRoom();
+                            } else {
+                                document.getElementById('screen-room').classList.add('hidden');
+                                document.getElementById('screen-victory').classList.remove('hidden');
+                            }
+                        }, 800);
+                    }
+                }, 1000); // השהייה קצרה לפני מעבר למשוואה הבאה כדי לראות את ההצלחה
+                
+            } else {
+                // טעות - הצגת הפתרון המלא והחלפת המשוואה
+                const explanationHtml = generateExplanation(qData.eqHtml, qData.step1, qData.step2, qData.a, qData.b, qData.c, qData.ans1, qData.ans2);
+                const errorMsg = `זיהינו טעות במשוואה ${currentQuestionIndex === 0 ? "א'" : "ב'"}. הנה דרך הפתרון המלאה למשוואה זו. לאחר סגירת החלון, תקבלו משוואה חלופית כדי לנסות שוב.`;
+                
+                showModal(errorMsg, explanationHtml, () => {
+                    // קוד שרץ בסגירת המודל: מעלה את מונה הנסיונות וטוען משוואה חדשה
+                    questionAttemptCount[currentQuestionIndex]++;
+                    loadQuestion();
+                });
+            }
+        }
+
+        function showModal(introText, htmlContent, onClose = null) {
+            const modal = document.getElementById('feedback-modal');
+            const content = document.getElementById('modal-content');
+            const introMsg = document.getElementById('modal-intro');
+            
+            introMsg.textContent = introText;
+            content.innerHTML = htmlContent;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            modalCloseCallback = onClose;
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('feedback-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            
+            if (modalCloseCallback) {
+                modalCloseCallback();
+                modalCloseCallback = null;
+            }
+        }
+    </script>
+</body>
+</html>
